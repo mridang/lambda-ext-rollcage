@@ -53,6 +53,7 @@ impl ErrorReporter {
         }
     }
 
+    /// Sends a crash report to Sentry.
     pub async fn report(&self, error_type: &str) {
         let report_url = format!(
             "{}://{}:{}/api/{}/envelope/",
