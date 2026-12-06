@@ -41,7 +41,7 @@ async fn main() -> Result<(), Error> {
         .without_time()
         .init();
 
-    let crash_reporter = Arc::new(ErrorReporter::new());
+    let crash_reporter = Arc::new(ErrorReporter::new().expect("reporter"));
     let telemetry_processor = SharedService::new(service_fn({
         let crash_reporter = crash_reporter.clone();
         move |events| handler(events, crash_reporter.clone())

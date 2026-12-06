@@ -19,18 +19,17 @@ pub struct ErrorReporter {
 }
 
 impl ErrorReporter {
-    pub fn new() -> ErrorReporter {
+    pub fn new() -> Result<ErrorReporter, String> {
         match env::var("SENTRY_DSN") {
-            Err(e) => panic!("SENTRY_DSN environment variable is not set: {}", e),
-            Ok(val) => ErrorReporter::new_with_env_and_dsn(
+            Err(e) => Err(format!("SENTRY_DSN environment variable is not set: {}", e)),
+            Ok(val) => Ok(ErrorReporter::new_with_env_and_dsn(
                 env::var("NODE_ENV").unwrap_or_else(|_| "production".to_string()),
                 val,
                 String::new(),
-            ),
+            )),
         }
     }
 
-    #[must_use]
     pub fn new_with_env_and_dsn(env_name: String, sentry_dsn: String, _release: String) -> ErrorReporter {
         match Url::parse(&sentry_dsn) {
             Err(e) => panic!("couldn't interpret the DSN: {}", e),
