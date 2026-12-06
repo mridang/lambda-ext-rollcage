@@ -19,5 +19,5 @@ wiremock = "0.6.2"
 
 
 [features]
-default = ["extra"]
+default = []
 extra = []
