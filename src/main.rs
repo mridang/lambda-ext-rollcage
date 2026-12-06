@@ -17,10 +17,10 @@ async fn handler(
             } => match status {
                 Status::Error => match error_type.as_deref() {
                     Some("Runtime.ImportModuleError") => {
-                        crash_reporter.report("Runtime.ImportModuleError").await;
+                        crash_reporter.report("Runtime.ImportModuleError", "error").await;
                     }
                     Some("Runtime.HandlerNotFound") => {
-                        crash_reporter.report("Runtime.HandlerNotFound").await;
+                        crash_reporter.report("Runtime.HandlerNotFound", "error").await;
                     }
                     _ => {}
                 },

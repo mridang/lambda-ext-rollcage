@@ -56,13 +56,13 @@ impl ErrorReporter {
     }
 
     /// Sends a crash report to Sentry.
-    pub async fn report(&self, error_type: &str) {
+    pub async fn report(&self, error_type: &str, level: &str) {
         let report_url = format!(
             "{}://{}:{}/api/{}/envelope/",
             self.ingest_scheme, self.ingest_host, self.ingest_port, self.project_id
         );
 
-        info!("Sending crash to {}", report_url);
+        info!("Sending crash to {} at {}", report_url, level);
 
         match self
             .client
@@ -159,7 +159,7 @@ mod tests {
             .await;
 
         let error_reporter = ErrorReporter::new_with_env_and_dsn(ENV_NAME.to_string(), endpoint);
-        error_reporter.report("my_test").await;
+        error_reporter.report("my_test", "error").await;
 
         let received_requests = mock_server.received_requests().await.unwrap();
         assert_eq!(received_requests.len(), 1);
