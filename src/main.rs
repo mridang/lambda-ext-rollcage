@@ -1,6 +1,4 @@
-mod reporter;
-
-use crate::reporter::ErrorReporter;
+use rollcage::reporter::ErrorReporter;
 use lambda_extension::{
     service_fn, Error, Extension, LambdaTelemetry, LambdaTelemetryRecord, SharedService, Status,
 };
