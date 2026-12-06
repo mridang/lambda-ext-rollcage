@@ -56,7 +56,7 @@ impl ErrorReporter {
     }
 
     /// Sends a crash report to Sentry.
-    pub async fn report(&self, error_type: &str, level: &str) {
+    pub async fn report(&self, error_type: impl AsRef<str>, level: &str) {
         let report_url = format!(
             "{}://{}:{}/api/{}/envelope/",
             self.ingest_scheme, self.ingest_host, self.ingest_port, self.project_id
@@ -95,7 +95,7 @@ impl ErrorReporter {
                         "exception": {
                             "values": [
                                 {
-                                    "type": error_type,
+                                    "type": error_type.as_ref(),
                                     "value": "A lambda crash occurred",
                                     "stacktrace": {},
                                     "mechanism": {
