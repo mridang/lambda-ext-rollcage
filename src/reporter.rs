@@ -14,7 +14,7 @@ pub struct ErrorReporter {
     ingest_host: String,
     ingest_port: u16,
     public_key: String,
-    platform_name: String,
+    platform: String,
     server_name: String,
 }
 
@@ -37,7 +37,7 @@ impl ErrorReporter {
                 ErrorReporter {
                     client,
                     server_name: gethostname().to_string_lossy().to_string(),
-                    platform_name: "node".to_string(),
+                    platform: "node".to_string(),
                     app_environment: env_name,
                     ingest_scheme: url.scheme().to_string(),
                     ingest_host: url.host_str().expect("URL missing host").to_string(),
@@ -105,7 +105,7 @@ impl ErrorReporter {
                                 }
                             ]
                         },
-                        "platform": self.platform_name,
+                        "platform": self.platform,
                         "server_name": self.server_name,
                         "environment": self.app_environment,
                     })
