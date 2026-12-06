@@ -30,6 +30,7 @@ impl ErrorReporter {
         }
     }
 
+    #[must_use]
     pub fn new_with_env_and_dsn(env_name: String, sentry_dsn: String, _release: String) -> ErrorReporter {
         match Url::parse(&sentry_dsn) {
             Err(e) => panic!("couldn't interpret the DSN: {}", e),
