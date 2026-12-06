@@ -17,3 +17,6 @@ gethostname = "0.5.0"
 [dev-dependencies]
 wiremock = "0.6.2"
 
+
+[features]
+extra = []
