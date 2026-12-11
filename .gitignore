@@ -67,3 +67,6 @@ Cargo.lock
 /.cursorrules
 /.clinerules
 /.windsurfrules
+.rustup
+/.cargo/*
+!/.cargo/audit.toml
