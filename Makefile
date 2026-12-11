@@ -22,6 +22,15 @@ build: setup
 .PHONY: clean
 clean:
 	cargo clean
+	git ls-files --others --ignored --exclude-standard --directory | sed 's:/$$::' | while IFS= read -r path; do \
+		if git check-attr --all -- "$$path" | grep -q ': clean: keep$$'; then \
+			echo "keep $$path"; \
+		elif [ "$(DELETE)" = 1 ]; then \
+			echo "remove $$path"; rm -rf -- "$$path"; \
+		else \
+			echo "would remove $$path"; \
+		fi; \
+	done
 
 # Deploy the Lambda function to AWS
 .PHONY: deploy
