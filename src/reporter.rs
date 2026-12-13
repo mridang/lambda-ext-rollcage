@@ -44,7 +44,7 @@ impl ErrorReporter {
                     ingest_port: url.port_or_known_default().expect("Invalid port"),
                     project_id: url
                         .path_segments()
-                        .and_then(|segments| segments.last())
+                        .and_then(|mut segments| segments.next_back())
                         .expect("Project ID not found")
                         .to_string(),
                     public_key: url.username().to_string(),
