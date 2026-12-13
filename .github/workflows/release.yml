@@ -32,9 +32,6 @@ jobs:
 
       - name: Setup Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          toolchain: stable
-          components: rustfmt, clippy
 
       - name: Setup Zig
         uses: mlugg/setup-zig@v1
