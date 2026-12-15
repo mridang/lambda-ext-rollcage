@@ -19,10 +19,10 @@ async fn handler(
             } => match status {
                 Status::Error => match error_type.as_deref() {
                     Some("Runtime.ImportModuleError") => {
-                        crash_reporter.report("Runtime.ImportModuleError").await;
+                        crash_reporter.report("Runtime.ImportModuleError".to_string()).await;
                     }
                     Some("Runtime.HandlerNotFound") => {
-                        crash_reporter.report("Runtime.HandlerNotFound").await;
+                        crash_reporter.report("Runtime.HandlerNotFound".to_string()).await;
                     }
                     _ => {}
                 },
@@ -43,7 +43,7 @@ async fn main() -> Result<(), Error> {
         .without_time()
         .init();
 
-    let crash_reporter = Arc::new(ErrorReporter::new());
+    let crash_reporter = Arc::new(ErrorReporter::from_env());
     let telemetry_processor = SharedService::new(service_fn({
         let crash_reporter = crash_reporter.clone();
         move |events| handler(events, crash_reporter.clone())

@@ -19,17 +19,19 @@ pub struct ErrorReporter {
 }
 
 impl ErrorReporter {
-    pub fn new() -> ErrorReporter {
+    pub fn from_env() -> ErrorReporter {
         match env::var("SENTRY_DSN") {
             Err(e) => panic!("SENTRY_DSN environment variable is not set: {}", e),
             Ok(val) => ErrorReporter::new_with_env_and_dsn(
-                env::var("NODE_ENV").unwrap_or_else(|_| "production".to_string()),
+                &env::var("NODE_ENV").unwrap_or_else(|_| "production".to_string()),
                 val,
+                30,
             ),
         }
     }
 
-    pub fn new_with_env_and_dsn(env_name: String, sentry_dsn: String) -> ErrorReporter {
+    pub fn new_with_env_and_dsn(env_name: &str, sentry_dsn: String, timeout: u64) -> ErrorReporter {
+        let _ = timeout;
         match Url::parse(&sentry_dsn) {
             Err(e) => panic!("couldn't interpret the DSN: {}", e),
             Ok(url) => {
@@ -38,7 +40,7 @@ impl ErrorReporter {
                     client,
                     server_name: gethostname().to_string_lossy().to_string(),
                     platform_name: "node".to_string(),
-                    app_environment: env_name,
+                    app_environment: env_name.to_string(),
                     ingest_scheme: url.scheme().to_string(),
                     ingest_host: url.host_str().expect("URL missing host").to_string(),
                     ingest_port: url.port_or_known_default().expect("Invalid port"),
@@ -53,7 +55,8 @@ impl ErrorReporter {
         }
     }
 
-    pub async fn report(&self, error_type: &str) {
+    pub async fn report(&self, error_type: String) -> bool {
+        let error_type = error_type.as_str();
         let report_url = format!(
             "{}://{}:{}/api/{}/envelope/",
             self.ingest_scheme, self.ingest_host, self.ingest_port, self.project_id
@@ -130,6 +133,7 @@ impl ErrorReporter {
                 error!("Error sending report: {:?}", e);
             }
         };
+        true
     }
 }
 
@@ -155,8 +159,8 @@ mod tests {
             .mount(&mock_server)
             .await;
 
-        let error_reporter = ErrorReporter::new_with_env_and_dsn(ENV_NAME.to_string(), endpoint);
-        error_reporter.report("my_test").await;
+        let error_reporter = ErrorReporter::new_with_env_and_dsn(ENV_NAME, endpoint, 30);
+        error_reporter.report("my_test".to_string()).await;
 
         let received_requests = mock_server.received_requests().await.unwrap();
         assert_eq!(received_requests.len(), 1);
